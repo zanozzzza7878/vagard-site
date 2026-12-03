@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удаление негативной информации | Защита цифрового профиля</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0a0a0a;
+            color: #e8e8e8;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            font-size: 15px;
+        }
+
+        :root {
+            --bg-black: #0a0a0a;
+            --bg-dark: #111111;
+            --bg-card: #161616;
+            --bg-card-hover: #1c1c1c;
+            --accent-gold: #c9a227;
+            --accent-gold-light: #e0b83a;
+            --text-main: #e8e8e8;
+            --text-muted: #8a8a8a;
+            --text-dim: #5a5a5a;
+            --border-dark: #2a2a2a;
+            --border-gold: rgba(201, 162, 39, 0.3);
+            --tg-blue: #29a9ea;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* ===== ШАПКА ===== */
+        header {
+            background-color: #0a0a0a;
+            background-image: 
+                linear-gradient(to right, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.75) 45%, rgba(10,10,10,0.45) 100%),
+                url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAyA+gDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigD//2Q==');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-bottom: 1px solid var(--border-dark);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 76px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .logo span { color: var(--accent-gold); }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 28px;
+            align-items: center;
+        }
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: var(--accent-gold-light); }
+
+        /* ===== ВЫПАДАЮЩЕЕ МЕНЮ КОНТАКТЫ ===== */
+        .nav-dropdown { position: relative; }
+        .nav-dropdown > a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .nav-dropdown > a::after {
+            content: '▾';
+            font-size: 10px;
+            opacity: 0.7;
+            transition: transform 0.2s;
+        }
+        .nav-dropdown:hover > a::after { transform: rotate(180deg); }
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 14px);
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
+            background: #141414;
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            padding: 8px;
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+            z-index: 200;
+        }
+        .dropdown-menu::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 10px;
+            height: 10px;
+            background: #141414;
+            border-top: 1px solid var(--border-dark);
+            border-left: 1px solid var(--border-dark);
+        }
+        .nav-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 14px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .dropdown-item:hover {
+            background: rgba(41, 169, 234, 0.12);
+            color: var(--tg-blue);
+        }
+        .dropdown-item svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        .dropdown-item .label {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+        .dropdown-item .label small {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Иконка Telegram в правой части шапки */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .btn-outline {
+            border: 1px solid var(--border-gold);
+            padding: 9px 22px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--accent-gold-light);
+            font-weight: 500;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover {
+            background-color: var(--accent-gold);
+            color: #0a0a0a;
+            border-color: var(--accent-gold);
+        }
+        .tg-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(41, 169, 234, 0.12);
+            border: 1px solid rgba(41, 169, 234, 0.35);
+            color: var(--tg-blue);
+            transition: background 0.2s, transform 0.2s, border-color 0.2s;
+            text-decoration: none;
+        }
+        .tg-link:hover {
+            background: rgba(41, 169, 234, 0.25);
+            border-color: var(--tg-blue);
+            transform: translateY(-2px);
+            color: #4fc3f7;
+        }
+        .tg-link svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+        /* Герой-секция */
+        .hero {
+            padding: 90px 0 70px;
+            background: radial-gradient(ellipse at 70% 20%, rgba(201, 162, 39, 0.06) 0%, transparent 60%),
+                        linear-gradient(180deg, #0a0a0a 0%, #0d0d0d 100%);
+            position: relative;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-dark), transparent);
+        }
+        .hero h1 {
+            font-size: 46px;
+            line-height: 1.14;
+            font-weight: 700;
+            letter-spacing: -1.2px;
+            max-width: 800px;
+            color: #ffffff;
+            margin-bottom: 22px;
+        }
+        .hero h1 .gold { color: var(--accent-gold-light); }
+        .hero p {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 620px;
+            margin-bottom: 36px;
+        }
+        .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+        .btn-primary {
+            background-color: var(--accent-gold);
+            color: #0a0a0a;
+            padding: 14px 32px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s, transform 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-gold-light);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: #e8e8e8;
+            padding: 14px 32px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid var(--border-dark);
+            transition: border-color 0.2s, color 0.2s;
+            font-size: 15px;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold-light);
+        }
+
+        /* Секции — общее */
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--accent-gold);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .section-header {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 14px;
+            letter-spacing: -0.7px;
+        }
+        .section-sub {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 48px;
+            font-size: 15px;
+        }
+
+        /* Услуги */
+        .services { padding: 90px 0; background: var(--bg-black); }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+        }
+        .service-card {
+            padding: 36px 28px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            transition: transform 0.25s, background 0.25s, border-color 0.25s;
+            border: 1px solid var(--border-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, var(--accent-gold), transparent);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+            border-color: var(--border-gold);
+        }
+        .service-card:hover::before { opacity: 1; }
+        .service-card h3 {
+            font-size: 18px;
+            margin-bottom: 14px;
+            color: #ffffff;
+        }
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .service-icon {
+            font-size: 26px;
+            margin-bottom: 18px;
+            display: inline-block;
+            filter: grayscale(0.2) brightness(0.95);
+        }
+
+        /* Методология */
+        .process {
+            padding: 90px 0;
+            background: var(--bg-dark);
+            border-top: 1px solid var(--border-dark);
+            border-bottom: 1px solid var(--border-dark);
+        }
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 32px;
+            margin-top: 18px;
+        }
+        .step {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            padding: 28px 24px;
+            transition: border-color 0.25s, transform 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .step:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-3px);
+        }
+        .step-number {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 14px;
+            display: block;
+            border-bottom: 1px solid var(--border-dark);
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .step h4 {
+            font-size: 17px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        .step p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+        .step p:last-child { margin-bottom: 0; }
+        .step p strong {
+            color: var(--accent-gold-light);
+            font-weight: 500;
+        }
+
+        /* Кейсы */
+        .cases { padding: 90px 0; background: var(--bg-black); }
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+        }
+        .case-item {
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border-dark);
+            transition: border-color 0.25s, transform 0.25s;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            padding: 32px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        .case-item:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-4px);
+        }
+        .case-item .tag {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: var(--accent-gold);
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: block;
+        }
+        .case-item h4 {
+            font-size: 17px;
+            margin-bottom: 10px;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+        .case-item p {
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-grow: 1;
+            margin-bottom: 18px;
+        }
+        .case-result {
+            padding-top: 14px;
+            border-top: 1px solid var(--border-dark);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .result-label {
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .result-value {
+            color: var(--accent-gold-light);
+            font-weight: 500;
+        }
+        .cases-footer { text-align: center; margin-top: 44px; }
+
+        /* CTA */
+        .cta-section { padding: 90px 0; background: var(--bg-dark); }
+        .cta-box {
+            background: linear-gradient(145deg, #141414 0%, #0e0e0e 100%);
+            padding: 56px;
+            border-radius: 12px;
+            border: 1px solid var(--border-dark);
+            text-align: center;
+            max-width: 780px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 60%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+        }
+        .cta-box h2 {
+            font-size: 30px;
+            margin-bottom: 14px;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+        .cta-box > p {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+        .cta-form {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .cta-form input {
+            padding: 14px 18px;
+            background: #0a0a0a;
+            border: 1px solid var(--border-dark);
+            border-radius: 4px;
+            font-size: 15px;
+            flex: 1;
+            min-width: 230px;
+            outline: none;
+            transition: border-color 0.2s;
+            color: #e8e8e8;
+        }
+        .cta-form input::placeholder { color: var(--text-dim); }
+        .cta-form input:focus { border-color: var(--accent-gold); }
+
+        /* Подвал */
+        footer {
+            padding: 36px 0;
+            border-top: 1px solid var(--border-dark);
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 13px;
+            background: var(--bg-black);
+        }
+        .footer-tg {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--tg-blue);
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 12px;
+            transition: color 0.2s;
+        }
+        .footer-tg:hover { color: #4fc3f7; }
+        .footer-tg svg { width: 15px; height: 15px; fill: currentColor; }
+
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .header-inner { height: 60px; }
+            nav ul { display: none; }
+            .cta-box { padding: 36px 22px; }
+            .cta-box h2 { font-size: 24px; }
+            .hero-cta { flex-direction: column; }
+            .btn-primary, .btn-secondary { text-align: center; }
+            .section-header { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка с фоновой картинкой и иконкой Telegram -->
+    <header>
+        <div class="container header-inner">
+            <div class="logo">VAGARD<span>.</span></div>
+            <nav>
+                <ul>
+                    <li><a href="#">Услуги</a></li>
+                    <li><a href="#cases">Кейсы</a></li>
+                    <li class="nav-dropdown">
+                        <a href="#">Контакты</a>
+                        <div class="dropdown-menu">
+                            <a href="http://t.me/vagard_assistant" target="_blank" rel="noopener" class="dropdown-item">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                                </svg>
+                                <span class="label">
+                                    Telegram
+                                    <small>@vagard_assistant</small>
+                                </span>
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <a href="http://t.me/vagard_assistant" target="_blank" rel="noopener" class="tg-link" aria-label="Написать в Telegram" title="Написать в Telegram">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                    </svg>
+                </a>
+                <a href="#" class="btn-outline">Конфиденциально</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главный экран -->
+    <section class="hero">
+        <div class="container">
+            <h1>Удаление негативной информации и <span class="gold">защита цифрового профиля</span></h1>
+            <p>Нейтрализуем репутационные атаки, удаляем ложные сведения и формируем достоверную поисковую выдачу в Яндексе и Google. Работаем с первыми лицами и бизнесом.</p>
+            <div class="hero-cta">
+                <a href="#" class="btn-primary">Получить аудит репутации</a>
+                <a href="#" class="btn-secondary">Методология</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Услуги -->
+    <section class="services">
+        <div class="container">
+            <div class="section-title">Наши компетенции</div>
+            <h2 class="section-header">Комплексная работа с негативом</h2>
+            <p class="section-sub">Мы не просто удаляем ссылки. Мы выстраиваем защитный периметр, который предотвращает появление нового компромата.</p>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <span class="service-icon">⚖️</span>
+                    <h3>Юридическое удаление</h3>
+                    <p>Досудебная и судебная работа с площадками. Удаление клеветы, фейков и нарушений законодательства о персональных данных.</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">🔍</span>
+                    <h3>Деиндексация из поиска</h3>
+                    <p>Исключение ссылок из выдачи Яндекса и Google. Используем право на забвение и прямые договоренности с поисковиками.</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">🛡️</span>
+                    <h3>Вытеснение (SERM)</h3>
+                    <p>Заполняем ТОП-10 поиска позитивными и нейтральными публикациями в авторитетных СМИ, вытесняя негатив на дальние страницы.</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">📊</span>
+                    <h3>Комплаенс и World-Check</h3>
+                    <p>Корректировка данных в базах лиц высокого риска (World-Check, Dow Jones), снятие PEP-статуса для прохождения банковских проверок.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Методология -->
+    <section class="process">
+        <div class="container">
+            <div class="section-title">Методология</div>
+            <h2 class="section-header">Как мы работаем</h2>
+            <p class="section-sub">Полная конфиденциальность на каждом этапе. Без преждевременных публичных действий.</p>
+
+            <div class="process-steps">
+                <div class="step">
+                    <span class="step-number">01</span>
+                    <h4>Диагностика и аудит</h4>
+                    <p>Проводим полный анализ медиаполя и поисковой выдачи (Яндекс, Google), включая проверку в базах комплаенса (World-Check, Dow Jones) при необходимости.</p>
+                    <p><strong>Результат:</strong> выявляем все источники негатива, оцениваем риски и определяем, какие инструменты дадут максимальный эффект.</p>
+                </div>
+                <div class="step">
+                    <span class="step-number">02</span>
+                    <h4>Стратегия и подбор инструментов</h4>
+                    <p>Разрабатываем пошаговый план. Мы не используем шаблонные решения — ключевой фактор успеха в том, чтобы комбинация инструментов подходила под конкретный случай.</p>
+                    <p><strong>Результат:</strong> согласованный план действий с оценкой сроков, бюджета и вероятности успеха для каждого метода.</p>
+                </div>
+                <div class="step">
+                    <span class="step-number">03</span>
+                    <h4>Реализация (нейтрализация)</h4>
+                    <p>Применяем комбинацию из четырёх инструментов: переговоры с администрацией сайтов, деиндексация из поиска («право на забвение»), удаление через суд или вытеснение негатива (SERM).</p>
+                    <p><strong>Результат:</strong> полная очистка первых двух страниц поиска, так как до третьей страницы доходит менее 0,4% пользователей.</p>
+                </div>
+                <div class="step">
+                    <span class="step-number">04</span>
+                    <h4>Мониторинг и цифровой профиль</h4>
+                    <p>После нейтрализации негатива при необходимости создаём нужный цифровой образ (публикации в СМИ, интервью) и отслеживаем появление новых угроз.</p>
+                    <p><strong>Результат:</strong> устойчивый цифровой профиль, который соответствует целям клиента — для прохождения комплаенса, повышения узнаваемости или защиты от атак.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Кейсы (без картинок) -->
+    <section class="cases" id="cases">
+        <div class="container">
+            <div class="section-title">Результаты</div>
+            <h2 class="section-header">Примеры решенных задач</h2>
+            <p class="section-sub">Мы не раскрываем имена клиентов. Ниже — обезличенные примеры из практики Avagard.</p>
+
+            <div class="cases-grid">
+                <a href="#" class="case-item">
+                    <span class="tag">Деиндексация</span>
+                    <h4>Сохранение бизнес-контрактов через отражение атаки в Яндексе</h4>
+                    <p>Бывший партнёр организовал информационную атаку на гендиректора производственной компании. Две публикации заняли топ-3 выдачи Яндекса по запросам с ФИО руководителя.</p>
+                    <div class="case-result">
+                        <span class="result-label">Результат:</span>
+                        <span class="result-value">Деиндексация за 10 дней, контракты сохранены</span>
+                    </div>
+                </a>
+
+                <a href="#" class="case-item">
+                    <span class="tag">Комплаенс</span>
+                    <h4>Упрощение комплаенса в ОАЭ через создание цифрового профиля</h4>
+                    <p>Банк ОАЭ отказал в открытии счета из-за ~70 негативных ссылок на русском языке в выдаче. Клиент проходил проверку в World-Check и Dow Jones.</p>
+                    <div class="case-result">
+                        <span class="result-label">Результат:</span>
+                        <span class="result-value">Первая страница очищена за 2 месяца</span>
+                    </div>
+                </a>
+
+                <a href="#" class="case-item">
+                    <span class="tag">Удаление клеветы</span>
+                    <h4>Восстановление репутации девелопера через удаление статьи в Дзене</h4>
+                    <p>Клеветническая статья с обвинениями и оскорблениями ранжировалась в топе Яндекса по ФИО предпринимателя. Автор пытался получить деньги за удаление.</p>
+                    <div class="case-result">
+                        <span class="result-label">Результат:</span>
+                        <span class="result-value">Статья деиндексирована за неделю</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="cases-footer">
+                <a href="#" class="btn-secondary">Все кейсы</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-box">
+                <h2>Узнайте, что о вас пишут в сети</h2>
+                <p>Оставьте контакт для конфиденциальной консультации. Мы проведем первичный анализ выдачи и оценим риски.</p>
+                <form class="cta-form"
